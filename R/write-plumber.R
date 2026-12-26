@@ -71,17 +71,19 @@ vetiver_write_plumber <- function(
   ## rlang::expr_deparse won't work for board_url, but
   ## base deparse won't work for S3 and other complex boards:
   if (inherits(board, "pins_board_url")) {
-    board <- deparse(pins::board_deparse(board))
+    board <- deparse(pins::board_deparse(board), width.cutoff = 500L)
   } else {
-    board <- rlang::expr_deparse(pins::board_deparse(board))
+    board <- rlang::expr_deparse(pins::board_deparse(board), width = Inf)
   }
+  board <- glue_collapse(board, sep = "\n")
   board <- glue('b <- {board}')
 
   if (rlang::is_empty(plumber_dots)) {
     pr_predict <- "pr |> vetiver_api(v)"
   } else {
     pr_predict <- expr(pr |> vetiver_api(v, !!!plumber_dots))
-    pr_predict <- expr_deparse(pr_predict)
+    pr_predict <- expr_deparse(pr_predict, width = Inf)
+    pr_predict <- glue_collapse(pr_predict, sep = "\n")
   }
 
   plumber <- glue(

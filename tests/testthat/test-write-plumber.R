@@ -140,3 +140,50 @@ test_that("create plumber.R with args in dots", {
     transform = redact_vetiver
   )
 })
+
+test_that("create plumber.R for long board definitions like databricks", {
+  skip_on_cran()
+  b <- pins::new_board(
+    "pins_board_databricks",
+    api = 1L,
+    cache = "./",
+    versioned = TRUE,
+    folder_url = "/Volumes/catalog/schema/volume/folder",
+    host = "https://adb-1234567890123456.7.azuredatabricks.net",
+    prefix = "my_prefix"
+  )
+  local_mocked_bindings(vetiver_pin_read = function(board, name, version) v)
+  tmp <- tempfile()
+  vetiver_write_plumber(b, "cars1", version = "v1", file = tmp)
+  lines <- readr::read_lines(tmp)
+  expect_no_error(parse(text = lines))
+  expect_true(
+    'b <- board_databricks(folder_url = "/Volumes/catalog/schema/volume/folder", host = "https://adb-1234567890123456.7.azuredatabricks.net", prefix = "my_prefix", versioned = TRUE, cache = "./")' %in%
+      lines
+  )
+})
+
+test_that("create plumber.R for long URL board and long plumber dots", {
+  skip_on_cran()
+  long_url <- paste0("https://example.com/", paste(rep("a", 500), collapse = ""))
+  b <- pins::new_board(
+    "pins_board_url",
+    api = 1L,
+    cache = board_cache_path("pins"),
+    versioned = FALSE,
+    urls = c(foo = long_url, bar = "https://example.com/bar")
+  )
+  local_mocked_bindings(vetiver_pin_read = function(board, name, version) v)
+  tmp <- tempfile()
+  vetiver_write_plumber(
+    b,
+    "cars1",
+    debug = TRUE,
+    endpoint = paste0("/predict_", paste(rep("x", 80), collapse = "")),
+    type = "numeric",
+    file = tmp
+  )
+  lines <- readr::read_lines(tmp)
+  expect_no_error(parse(text = lines))
+  expect_false(any(grepl('^c\\("', lines)))
+})
