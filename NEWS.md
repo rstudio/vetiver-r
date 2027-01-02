@@ -1,6 +1,6 @@
 # vetiver (development version)
 
-* Fixed bug in `vetiver_write_plumber()` when deparsing long board definitions such as `board_databricks()` (#309).
+* Fixed bug in `vetiver_write_plumber()` when deparsing long board definitions such as `board_databricks()` (#309, thanks to @M-Colley).
 
 # vetiver 0.2.8
 
