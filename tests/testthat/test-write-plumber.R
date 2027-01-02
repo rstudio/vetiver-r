@@ -165,7 +165,10 @@ test_that("create plumber.R for long board definitions like databricks", {
 
 test_that("create plumber.R for long URL board and long plumber dots", {
   skip_on_cran()
-  long_url <- paste0("https://example.com/", paste(rep("a", 500), collapse = ""))
+  long_url <- paste0(
+    "https://example.com/",
+    paste(rep("a", 500), collapse = "")
+  )
   b <- pins::new_board(
     "pins_board_url",
     api = 1L,
